@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ご縁を巡る 特別なおみくじ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 伝統的な明朝体 (Shippori Mincho & Noto Serif JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700;900&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* 基本フォントと和紙風の背景テクスチャ */
+    body {
+      font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+      background-color: #f7f3e8;
+      background-image: 
+        radial-gradient(rgba(198, 162, 92, 0.12) 1px, transparent 0),
+        radial-gradient(rgba(185, 58, 50, 0.06) 1px, #f7f3e8 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #2b231d;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 縦書き用ユーティリティ */
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    /* 金箔風のグラデーションテキスト・枠線 */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #b8860b 0%, #e5c158 45%, #996515 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-border {
+      border-image: linear-gradient(135deg, #d4af37, #f3e5ab, #aa7c11) 1;
+    }
+
+    /* 和紙カードの質感と影 */
+    .washi-card {
+      background: linear-gradient(180deg, #fffdf8 0%, #faf4e6 100%);
+      box-shadow: 
+        0 20px 45px -10px rgba(43, 35, 29, 0.18),
+        0 4px 12px -2px rgba(43, 35, 29, 0.08),
+        inset 0 0 30px rgba(212, 175, 55, 0.08);
+    }
+
+    /* スライドアニメーション（ゆっくりズームイン＆フェード） */
+    @keyframes kenBurnsSlow {
+      0% {
+        transform: scale(1.0) translateY(0px);
+      }
+      100% {
+        transform: scale(1.07) translateY(-4px);
+      }
+    }
+
+    .animate-ken-burns {
+      animation: kenBurnsSlow 2.6s ease-out forwards;
+    }
+
+    /* 水面のゆらぎ・光の浮遊アニメーション */
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatGentle 3.5s ease-in-out infinite;
+    }
+
+    @keyframes rippleWave {
+      0%, 100% { transform: scaleX(1); opacity: 0.6; }
+      50% { transform: scaleX(1.06); opacity: 0.9; }
+    }
+    .animate-ripple {
+      animation: rippleWave 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* おみくじ結果展開アニメーション */
+    @keyframes scrollUnfurl {
+      0% {
+        opacity: 0;
+        transform: scaleY(0.2) translateY(-20px);
+      }
+      60% {
+        opacity: 1;
+        transform: scaleY(1.03) translateY(2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scaleY(1) translateY(0);
+      }
+    }
+    .animate-unfurl {
+      transform-origin: top center;
+      animation: scrollUnfurl 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 花が咲くアニメーション */
+    @keyframes blossomBloom {
+      0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-25deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.08) rotate(5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+    .animate-bloom {
+      animation: blossomBloom 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+    }
+
+    /* 桜の花びらパーティクル */
+    .sakura-petal {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 40;
+      animation: sakuraFall linear forwards;
+    }
+
+    @keyframes sakuraFall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) rotateX(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.92;
+      }
+      90% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(108vh) translateX(var(--drift, 60px)) rotate(540deg) rotateX(180deg);
+        opacity: 0;
+      }
+    }
+
+    /* ボタンの和風立体感 */
+    .btn-vermilion {
+      background: linear-gradient(180deg, #d6453a 0%, #b32d23 100%);
+      box-shadow: 0 6px 0 #7a1c15, 0 12px 20px rgba(179, 45, 35, 0.3);
+      transition: all 0.15s ease;
+    }
+    .btn-vermilion:hover {
+      background: linear-gradient(180deg, #e04f44 0%, #bf3228 100%);
+      transform: translateY(-1px);
+    }
+    .btn-vermilion:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7a1c15, 0 5px 10px rgba(179, 45, 35, 0.25);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(180deg, #2b456b 0%, #1c2e4a 100%);
+      box-shadow: 0 6px 0 #101b2d, 0 12px 20px rgba(28, 46, 74, 0.32);
+      transition: all 0.15s ease;
+    }
+    .btn-indigo:hover {
+      background: linear-gradient(180deg, #34527e 0%, #223859 100%);
+      transform: translateY(-1px);
+    }
+    .btn-indigo:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #101b2d, 0 5px 10px rgba(28, 46, 74, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between py-4 px-3 sm:py-8 sm:px-6 relative">
+
+  <!-- 装飾用：四隅の伝統文様（麻の葉・金線風フレーム） -->
+  <div class="fixed inset-2 sm:inset-4 border border-[#c6a25c]/30 pointer-events-none rounded-xl z-0"></div>
+  <div class="fixed inset-3 sm:inset-5 border border-[#b93a32]/15 pointer-events-none rounded-lg z-0"></div>
+
+  <!-- ヘッダー -->
+  <header class="w-full max-w-xl flex items-center justify-between z-10 px-2">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#b93a32] text-[#fffdf8] text-xs font-bold shadow-sm border border-[#e5c158]">
+        福
+      </span>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-widest text-[#2b231d]">
+          五社寺巡礼 おみくじ
+        </h1>
+        <p class="text-[11px] sm:text-xs text-[#6e5d4f] tracking-wider">
+          心を込めて運勢を結びます
+        </p>
+      </div>
+    </div>
+
+    <!-- 音声オン/オフ切替ボタン -->
+    <button id="soundToggleBtn" type="button" aria-label="効果音の切り替え"
+      class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fffdf8]/90 border border-[#c6a25c]/50 text-xs text-[#4a3e35] shadow-sm hover:bg-[#f5ebd6] transition cursor-pointer">
+      <span id="soundIcon">🔔</span>
+      <span id="soundLabel" class="font-medium">音あり</span>
+    </button>
+  </header>
+
+  <!-- メインコンテンツエリア -->
+  <main class="w-full max-w-xl my-auto py-3 sm:py-5 z-10 flex flex-col items-center">
+    
+    <!-- メインカード容器 -->
+    <div class="washi-card w-full rounded-2xl border-2 border-[#c6a25c]/60 p-4 sm:p-7 relative overflow-hidden">
+      
+      <!-- カード上部の金箔ライン装飾 -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b93a32] via-[#e5c158] to-[#b93a32]"></div>
+
+      <!-- ==========================================
+           状態1：初期画面（スタート前）
+      =========================================== -->
+      <section id="stateIdle" class="flex flex-col items-center text-center py-4 sm:py-6 transition-opacity duration-300">
+        <!-- 伝統的なおみくじ筒のSVGイラスト -->
+        <div class="relative w-36 h-44 sm:w-44 sm:h-52 mb-4 flex items-center justify-center animate-float">
+          <svg viewBox="0 0 180 220" class="w-full h-full drop-shadow-md">
+            <!-- 後光の円 -->
+            <circle cx="90" cy="110" r="76" fill="url(#sunHalo)" opacity="0.55" />
+            <circle cx="90" cy="110" r="64" fill="none" stroke="#d4af37" stroke-width="1.2" stroke-dasharray="4 4" />
+            
+            <!-- 飛び出すおみくじ棒 -->
+            <g transform="rotate(-12 90 70)">
+              <rect x="85" y="18" width="10" height="58" rx="2" fill="#f5deb3" stroke="#b8860b" stroke-width="1.2" />
+              <rect x="85" y="18" width="10" height="10" rx="1" fill="#b93a32" />
+              <text x="90" y="45" text-anchor="middle" font-size="8" fill="#5c4033" font-weight="bold">吉</text>
+            </g>
+
+            <!-- 六角形のおみくじ筒（木製） -->
+            <polygon points="56,64 124,64 130,74 50,74" fill="#8b5a2b" />
+            <rect x="52" y="74" width="76" height="114" rx="4" fill="url(#woodBody)" stroke="#5c3a18" stroke-width="1.5" />
+            <!-- 筒の縦の陰影ライン -->
+            <line x1="74" y1="74" x2="74" y2="188" stroke="#5c3a18" stroke-width="1" opacity="0.45" />
+            <line x1="106" y1="74" x2="106" y2="188" stroke="#5c3a18" stroke-width="1" opacity="0.45" />
+            <!-- 金色の帯 -->
+            <rect x="52" y="84" width="76" height="6" fill="#d4af37" opacity="0.85" />
+            <rect x="52" y="172" width="76" height="6" fill="#d4af37" opacity="0.85" />
+            <!-- 中央の札「御神籤」 -->
+            <rect x="78" y="98" width="24" height="66" rx="2" fill="#fffdf8" stroke="#b93a32" stroke-width="1.2" />
+            <text x="90" y="116" text-anchor="middle" font-size="13" fill="#2b231d" font-weight="bold">御</text>
+            <text x="90" y="135" text-anchor="middle" font-size="13" fill="#2b231d" font-weight="bold">神</text>
+            <text x="90" y="154" text-anchor="middle" font-size="13" fill="#2b231d" font-weight="bold">籤</text>
+
+            <!-- 舞う桜の花びら装飾 -->
+            <path d="M35,65 C40,58 48,62 44,70 C40,75 32,71 35,65 Z" fill="#f7b2c4" opacity="0.85" />
+            <path d="M142,135 C147,128 155,132 151,140 C147,145 139,141 142,135 Z" fill="#f7b2c4" opacity="0.85" />
+            <path d="M38,155 C42,149 49,153 45,160 C41,164 35,160 38,155 Z" fill="#fad2dd" opacity="0.9" />
+
+            <defs>
+              <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f9e29c" />
+                <stop offset="100%" stop-color="#f9e29c" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="woodBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#a66e38" />
+                <stop offset="30%" stop-color="#c88a4b" />
+                <stop offset="70%" stop-color="#b5763a" />
+                <stop offset="100%" stop-color="#875425" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-bold text-[#2b231d] mb-2 tracking-widest">
+          五つの聖地を巡る祈り
+        </h2>
+        <p class="text-xs sm:text-sm text-[#5c4d41] leading-relaxed max-w-md mb-5">
+          「スタート」を押すと、古より祈りが捧げられてきた<br class="hidden sm:inline">
+          五つの名所が順番に現れます。<br>
+          心が定まったところで「ストップ」を押してください。
+        </p>
+
+        <!-- 5つの名所プレビューバッジ -->
+        <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-2">
+          <span class="px-2.5 py-1 rounded-full bg-[#f3ead8] border border-[#d4af37]/40 text-[11px] sm:text-xs text-[#4a3e35]">一、安芸の宮島</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#f3ead8] border border-[#d4af37]/40 text-[11px] sm:text-xs text-[#4a3e35]">二、比叡山延暦寺</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#f3ead8] border border-[#d4af37]/40 text-[11px] sm:text-xs text-[#4a3e35]">三、南禅寺</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#f3ead8] border border-[#d4af37]/40 text-[11px] sm:text-xs text-[#4a3e35]">四、銀閣寺</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#f3ead8] border border-[#d4af37]/40 text-[11px] sm:text-xs text-[#4a3e35]">五、三十三間堂</span>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           状態2：アニメーション再生中（5つの名所が順番に登場）
+      =========================================== -->
+      <section id="stateRunning" class="hidden flex-col items-center">
+        <!-- 上部：巡礼ステップインジケーター -->
+        <div class="w-full flex items-center justify-between mb-3 px-1">
+          <span class="text-xs font-semibold text-[#8c6d3f] tracking-wider flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#b93a32] animate-ping"></span>
+            聖地巡礼中…
+          </span>
+          <div id="stepDots" class="flex items-center gap-1.5">
+            <!-- JSで5つのドットを生成・更新 -->
+          </div>
+        </div>
+
+        <!-- ビジュアルステージ（イラスト＋縦書きタイトル） -->
+        <div class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden border-2 border-[#c6a25c] shadow-inner bg-[#1d222b]">
+          <!-- SVGアート描画コンテナ -->
+          <div id="templeArtContainer" class="w-full h-full"></div>
+
+          <!-- 伝統的な縦書き名所札（右上配置） -->
+          <div class="absolute top-3 right-3 sm:top-4 sm:right-4 bg-[#fffdf8]/95 border-2 border-[#b93a32] rounded-lg px-2.5 py-3 sm:px-3.5 sm:py-4 shadow-lg flex flex-col items-center">
+            <span id="templeNumberBadge" class="text-[10px] sm:text-xs font-bold text-[#b93a32] mb-1 tracking-widest">壱ノ札</span>
+            <div class="w-4 h-[1px] bg-[#c6a25c] mb-1.5"></div>
+            <h3 id="templeNameVertical" class="writing-vertical text-lg sm:text-2xl font-extrabold text-[#2b231d] tracking-[0.2em] leading-none">
+              安芸の宮島
+            </h3>
+          </div>
+
+          <!-- 下部キャプション帯 -->
+          <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent pt-8 pb-3 px-4 flex items-end justify-between">
+            <div>
+              <p id="templeSubtitle" class="text-xs sm:text-sm text-[#f7e7c4] font-medium tracking-wider">
+                海に浮かぶ朱の大鳥居と弥山の霊気
+              </p>
+            </div>
+            <span id="templeCounterText" class="text-xs text-[#e5c158] font-bold tracking-widest">
+              1 / 5
+            </span>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-[#6e5d4f] mt-3 text-center animate-pulse">
+          お好きなタイミングで「ストップ」を押してください
+        </p>
+      </section>
+
+      <!-- ==========================================
+           状態3：おみくじ結果発表
+      =========================================== -->
+      <section id="stateResult" class="hidden flex-col items-center text-center py-2 sm:py-3">
+        <!-- おみくじ本紙（巻物・和紙展開アニメーション） -->
+        <div id="fortunePaper" class="w-full max-w-md bg-[#fffef9] border-2 border-[#b93a32] rounded-xl p-5 sm:p-7 shadow-md relative animate-unfurl">
+          <!-- 内側の二重枠線 -->
+          <div class="border border-[#d4af37]/70 rounded-lg p-4 sm:p-5 flex flex-col items-center relative">
+            
+            <!-- 止まった時の巡礼地バッジ -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#f6eedc] border border-[#c6a25c]/50 text-[11px] sm:text-xs text-[#6e5d4f] mb-3">
+              <span>結びの地：</span>
+              <span id="resultTempleName" class="font-bold text-[#2b231d]">安芸の宮島</span>
+            </div>
+
+            <!-- 運勢見出し（大吉 / 中吉 / 小吉） -->
+            <div class="my-1 sm:my-2 relative flex flex-col items-center">
+              <span class="text-xs tracking-[0.35em] text-[#8c6d3f] font-semibold mb-1">御神籤 運勢</span>
+              <div id="fortuneResultText" class="text-5xl sm:text-6xl font-black tracking-[0.25em] pl-[0.25em] text-[#b93a32] drop-shadow-sm my-1">
+                大吉
+              </div>
+              <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mt-2"></div>
+            </div>
+
+            <!-- 運勢に応じた一言和歌・解説 -->
+            <p id="fortunePoemText" class="text-xs sm:text-sm text-[#4a3e35] leading-relaxed mt-3 mb-4 px-1">
+              雲晴れて光さしこむ春の朝、<br>望みし道は大きく開かれん。
+            </p>
+
+            <!-- 必須メッセージ：「きっと花がさきますよ」＋咲く桜のイラスト -->
+            <div class="w-full rounded-xl bg-gradient-to-b from-[#fff5f7] to-[#fde8ee] border border-[#f2b8c6] p-3.5 sm:p-4 mt-1 flex flex-col items-center shadow-inner">
+              <!-- 開花する桜のSVG -->
+              <div class="w-14 h-14 sm:w-16 sm:h-16 mb-1.5 animate-bloom">
+                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
+                  <!-- 5枚の桜の花びら -->
+                  <g transform="translate(50,50)">
+                    <g transform="rotate(0)">
+                      <path d="M0,-6 C-12,-22 -16,-38 -5,-44 L0,-37 L5,-44 C16,-38 12,-22 0,-6 Z" fill="url(#petalGrad)" />
+                    </g>
+                    <g transform="rotate(72)">
+                      <path d="M0,-6 C-12,-22 -16,-38 -5,-44 L0,-37 L5,-44 C16,-38 12,-22 0,-6 Z" fill="url(#petalGrad)" />
+                    </g>
+                    <g transform="rotate(144)">
+                      <path d="M0,-6 C-12,-22 -16,-38 -5,-44 L0,-37 L5,-44 C16,-38 12,-22 0,-6 Z" fill="url(#petalGrad)" />
+                    </g>
+                    <g transform="rotate(216)">
+                      <path d="M0,-6 C-12,-22 -16,-38 -5,-44 L0,-37 L5,-44 C16,-38 12,-22 0,-6 Z" fill="url(#petalGrad)" />
+                    </g>
+                    <g transform="rotate(288)">
+                      <path d="M0,-6 C-12,-22 -16,-38 -5,-44 L0,-37 L5,-44 C16,-38 12,-22 0,-6 Z" fill="url(#petalGrad)" />
+                    </g>
+                    <!-- 花芯（おしべ） -->
+                    <circle cx="0" cy="0" r="7" fill="#d94e67" />
+                    <line x1="0" y1="0" x2="0" y2="-13" stroke="#e5c158" stroke-width="1.5" />
+                    <line x1="0" y1="0" x2="12" y2="-4" stroke="#e5c158" stroke-width="1.5" />
+                    <line x1="0" y1="0" x2="8" y2="11" stroke="#e5c158" stroke-width="1.5" />
+                    <line x1="0" y1="0" x2="-8" y2="11" stroke="#e5c158" stroke-width="1.5" />
+                    <line x1="0" y1="0" x2="-12" y2="-4" stroke="#e5c158" stroke-width="1.5" />
+                    <circle cx="0" cy="-14" r="2" fill="#f5d061" />
+                    <circle cx="13" cy="-4" r="2" fill="#f5d061" />
+                    <circle cx="8" cy="12" r="2" fill="#f5d061" />
+                    <circle cx="-8" cy="12" r="2" fill="#f5d061" />
+                    <circle cx="-13" cy="-4" r="2" fill="#f5d061" />
+                  </g>
+                  <defs>
+                    <linearGradient id="petalGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#f28ca3" />
+                      <stop offset="55%" stop-color="#fbc4d0" />
+                      <stop offset="100%" stop-color="#fff0f4" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              <!-- 指定コメント -->
+              <p class="text-lg sm:text-xl font-extrabold text-[#b93a32] tracking-widest">
+                きっと花がさきますよ
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           操作ボタンエリア（スタート / ストップ / もう一度引く）
+      =========================================== -->
+      <div class="mt-6 flex flex-col items-center">
+        <!-- スタートボタン -->
+        <button id="startBtn" type="button"
+          class="btn-vermilion w-64 sm:w-72 py-3.5 sm:py-4 rounded-full text-[#fffdf8] font-bold text-lg sm:text-xl tracking-[0.25em] pl-[0.25em] cursor-pointer flex items-center justify-center gap-2">
+          <span>スタート</span>
+        </button>
+
+        <!-- ストップボタン（実行中のみ表示） -->
+        <button id="stopBtn" type="button"
+          class="hidden btn-indigo w-64 sm:w-72 py-3.5 sm:py-4 rounded-full text-[#fffdf8] font-bold text-lg sm:text-xl tracking-[0.25em] pl-[0.25em] cursor-pointer flex items-center justify-center gap-2">
+          <span>ストップ</span>
+        </button>
+
+        <!-- もう一度引くボタン（結果画面のみ表示） -->
+        <button id="resetBtn" type="button"
+          class="hidden btn-vermilion w-64 sm:w-72 py-3.5 sm:py-4 rounded-full text-[#fffdf8] font-bold text-base sm:text-lg tracking-[0.2em] pl-[0.2em] cursor-pointer flex items-center justify-center gap-2">
+          <span>もう一度引く</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- フッター（控えめな和風コピー表記のみ） -->
+  <footer class="w-full max-w-xl z-10 px-2 mt-2 text-center">
+    <p class="text-[11px] text-[#7c6a5b]/80 tracking-widest">
+      五社寺巡礼 御神籤
+    </p>
+  </footer>
+
+  <!-- JavaScript ロジック -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API による和風効果音（外部ファイル不要・安全動作）
+     * ============================================================================
+     */
+    class JapaneseSoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      // 木札・拍子木風の軽やかな音（スタート・スライド切り替え時）
+      playWoodClick(pitch = 620) {
+        if (!this.enabled) return;
+        try {
+          this.initContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.65, now + 0.08);
+
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.095);
+        } catch (e) {
+          // 音声再生非対応環境でもエラーにしない
+        }
+      }
+
+      // 結果発表時の和風鈴・琴の和音（ヨナ抜き音階）
+      playRevealChime() {
+        if (!this.enabled) return;
+        try {
+          this.initContext();
+          if (!this.ctx) return;
+
+          const notes = [523.25, 587.33, 659.25, 783.99, 1046.50]; // C5, D5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            const now = this.ctx.currentTime + idx * 0.07;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 1.0);
+          });
+        } catch (e) {
+          // 無視
+        }
+      }
+    }
+
+    const sfx = new JapaneseSoundFX();
+
+    /**
+     * ============================================================================
+     * 2. 五つの聖地（名所）データとオリジナルSVGアート定義
+     *    順番：1.安芸の宮島 -> 2.比叡山延暦寺 -> 3.南禅寺 -> 4.銀閣寺 -> 5.三十三間堂
+     * ============================================================================
+     */
+    const TEMPLES = [
+      {
+        id: 'miyajima',
+        orderLabel: '壱ノ札',
+        name: '安芸の宮島',
+        subtitle: '瀬戸の海に浮かぶ朱の大鳥居と弥山の霊気',
+        svg: `
+          <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full animate-ken-burns">
+            <defs>
+              <linearGradient id="skyMiyajima" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1e3c64" />
+                <stop offset="52%" stop-color="#e38262" />
+                <stop offset="100%" stop-color="#fbd285" />
+              </linearGradient>
+              <linearGradient id="seaMiyajima" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f3b678" />
+                <stop offset="35%" stop-color="#356888" />
+                <stop offset="100%" stop-color="#16324a" />
+              </linearGradient>
+            </defs>
+            <rect width="600" height="230" fill="url(#skyMiyajima)" />
+            <circle cx="245" cy="185" r="46" fill="#fff3c4" opacity="0.88" />
+            <!-- 弥山の山並み -->
+            <path d="M0,230 L0,165 Q95,95 195,145 Q285,85 385,150 Q495,115 600,165 L600,230 Z" fill="#263d4d" opacity="0.85" />
+            <path d="M0,230 L0,185 Q130,145 250,185 Q410,140 600,190 L600,230 Z" fill="#1b2e3c" />
+            <!-- 海面 -->
+            <rect y="228" width="600" height="132" fill="url(#seaMiyajima)" />
+            <!-- 水面のゆらぎ反射 -->
+            <g class="animate-ripple" opacity="0.55">
+              <ellipse cx="260" cy="265" rx="90" ry="4" fill="#ffe4a3" />
+              <ellipse cx="260" cy="290" rx="125" ry="5" fill="#ffd27d" />
+              <ellipse cx="260" cy="318" rx="75" ry="3" fill="#ffe4a3" />
+            </g>
+            <!-- 厳島神社 大鳥居（朱色） -->
+            <g transform="translate(145, 115)">
+              <!-- 水面の影 -->
+              <g opacity="0.28" transform="translate(0, 232) scale(1, -0.65)">
+                <rect x="65" y="15" width="14" height="110" fill="#8c1d18" />
+                <rect x="155" y="15" width="14" height="110" fill="#8c1d18" />
+                <path d="M25,12 Q117,24 210,12 L205,24 Q117,34 30,24 Z" fill="#8c1d18" />
+              </g>
+              <!-- 稚児柱（控え柱） -->
+              <rect x="48" y="45" width="7" height="78" fill="#a8261e" />
+              <rect x="86" y="45" width="7" height="78" fill="#a8261e" />
+              <rect x="140" y="45" width="7" height="78" fill="#a8261e" />
+              <rect x="178" y="45" width="7" height="78" fill="#a8261e" />
+              <rect x="42" y="58" width="56" height="6" fill="#c93328" />
+              <rect x="135" y="58" width="56" height="6" fill="#c93328" />
+              <!-- 主柱 -->
+              <rect x="64" y="16" width="15" height="108" fill="#d93829" />
+              <rect x="154" y="16" width="15" height="108" fill="#d93829" />
+              <!-- 貫（ぬき） -->
+              <rect x="34" y="42" width="165" height="10" fill="#c93328" />
+              <!-- 額束 -->
+              <rect x="109" y="22" width="15" height="22" fill="#1e242b" stroke="#d4af37" stroke-width="1.5" />
+              <!-- 笠木・島木（反りのある屋根） -->
+              <path d="M18,8 Q117,24 216,8 L210,22 Q117,35 24,22 Z" fill="#e03e2f" />
+              <path d="M18,8 Q117,24 216,8 L214,12 Q117,27 20,12 Z" fill="#2b2623" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'hieizan',
+        orderLabel: '弐ノ札',
+        name: '比叡山延暦寺',
+        subtitle: '千二百年の法灯が揺らぐ深山の杉木立',
+        svg: `
+          <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full animate-ken-burns">
+            <defs>
+              <linearGradient id="skyHiei" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#13262f" />
+                <stop offset="55%" stop-color="#284b52" />
+                <stop offset="100%" stop-color="#6b8f86" />
+              </linearGradient>
+              <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffdf85" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="600" height="360" fill="url(#skyHiei)" />
+            <!-- 朝霧・雲海 -->
+            <ellipse cx="150" cy="210" rx="220" ry="28" fill="#d8e6e2" opacity="0.22" />
+            <ellipse cx="440" cy="195" rx="240" ry="32" fill="#d8e6e2" opacity="0.25" />
+            <!-- 霊峰の杉木立 -->
+            <g fill="#122421">
+              <polygon points="40,320 65,90 90,320" />
+              <polygon points="85,320 115,65 145,320" />
+              <polygon points="445,320 475,75 505,320" />
+              <polygon points="495,320 530,55 565,320" />
+              <polygon points="540,320 570,105 600,320" />
+            </g>
+            <!-- 根本中堂の堂宇シルエットと朱の柱 -->
+            <g transform="translate(135, 130)">
+              <!-- 石段・基壇 -->
+              <rect x="20" y="148" width="290" height="45" fill="#3a4245" />
+              <line x1="20" y1="162" x2="310" y2="162" stroke="#24292b" stroke-width="2" />
+              <line x1="20" y1="176" x2="310" y2="176" stroke="#24292b" stroke-width="2" />
+              <!-- 堂宇の朱の柱と白壁 -->
+              <rect x="42" y="88" width="246" height="60" fill="#f2ece1" />
+              <rect x="42" y="88" width="10" height="60" fill="#b8332a" />
+              <rect x="92" y="88" width="10" height="60" fill="#b8332a" />
+              <rect x="160" y="88" width="10" height="60" fill="#b8332a" />
+              <rect x="228" y="88" width="10" height="60" fill="#b8332a" />
+              <rect x="278" y="88" width="10" height="60" fill="#b8332a" />
+              <!-- 入母屋造りの大屋根 -->
+              <path d="M5,92 Q165,68 325,92 L292,42 Q165,32 38,42 Z" fill="#1f2629" stroke="#475257" stroke-width="1.5" />
+              <!-- 不滅の法灯のあたたかな光 -->
+              <circle cx="165" cy="116" r="36" fill="url(#lanternGlow)" />
+              <rect x="159" y="106" width="12" height="18" rx="2" fill="#ffe89e" stroke="#b8860b" stroke-width="1.2" />
+            </g>
+            <!-- 立ち込める霧 -->
+            <rect y="305" width="600" height="55" fill="#0e1a1c" />
+          </svg>
+        `
+      },
+      {
+        id: 'nanzenji',
+        orderLabel: '参ノ札',
+        name: '南禅寺',
+        subtitle: '天下竜門・三門を彩る深紅の紅葉と静寂',
+        svg: `
+          <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full animate-ken-burns">
+            <defs>
+              <linearGradient id="skyNanzen" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#4a2525" />
+                <stop offset="50%" stop-color="#b84a39" />
+                <stop offset="100%" stop-color="#f2b86d" />
+              </linearGradient>
+            </defs>
+            <rect width="600" height="360" fill="url(#skyNanzen)" />
+            <!-- 遠くの東山 -->
+            <path d="M0,250 Q180,170 360,220 Q490,185 600,235 L600,360 L0,360 Z" fill="#3a2322" opacity="0.7" />
+            <!-- 三門（重厚な二層楼門） -->
+            <g transform="translate(115, 72)">
+              <!-- 上層屋根 -->
+              <path d="M22,52 Q185,32 348,52 L310,12 Q185,4 60,12 Z" fill="#1e1c1c" />
+              <!-- 上層高欄・柱 -->
+              <rect x="68" y="52" width="234" height="38" fill="#5c2c24" />
+              <rect x="58" y="84" width="254" height="8" fill="#8c3427" />
+              <!-- 下層大屋根 -->
+              <path d="M0,125 Q185,98 370,125 L325,90 Q185,82 45,90 Z" fill="#242121" />
+              <!-- 下層太柱群 -->
+              <rect x="45" y="125" width="16" height="115" fill="#4f241d" />
+              <rect x="115" y="125" width="16" height="115" fill="#4f241d" />
+              <rect x="239" y="125" width="16" height="115" fill="#4f241d" />
+              <rect x="309" y="125" width="16" height="115" fill="#4f241d" />
+              <!-- 門の奥から差し込む黄金の光 -->
+              <rect x="131" y="125" width="108" height="115" fill="#f7c873" opacity="0.45" />
+            </g>
+            <!-- 境内石畳 -->
+            <rect y="310" width="600" height="50" fill="#2d2624" />
+            <!-- 紅葉の彩り -->
+            <g opacity="0.92">
+              <circle cx="75" cy="145" r="55" fill="#c93326" />
+              <circle cx="115" cy="175" r="42" fill="#e05a2b" />
+              <circle cx="520" cy="150" r="60" fill="#b8291e" />
+              <circle cx="480" cy="185" r="44" fill="#d94e28" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'ginkakuji',
+        orderLabel: '四ノ札',
+        name: '銀閣寺',
+        subtitle: '月光を映す銀沙灘と幽玄の観音殿',
+        svg: `
+          <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full animate-ken-burns">
+            <defs>
+              <linearGradient id="skyGinkaku" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0f1b2e" />
+                <stop offset="60%" stop-color="#1f3554" />
+                <stop offset="100%" stop-color="#3b587a" />
+              </linearGradient>
+            </defs>
+            <rect width="600" height="360" fill="url(#skyGinkaku)" />
+            <!-- 澄み切った満月 -->
+            <circle cx="445" cy="82" r="34" fill="#fdf8e2" />
+            <circle cx="445" cy="82" r="46" fill="#fdf8e2" opacity="0.18" />
+            <!-- 裏山のシルエット -->
+            <path d="M0,245 Q150,155 320,210 Q465,165 600,225 L600,260 L0,260 Z" fill="#152436" />
+            <!-- 観音殿（銀閣・二層楼閣） -->
+            <g transform="translate(110, 108)">
+              <!-- 宝形造の屋根と鳳凰 -->
+              <polygon points="105,6 101,18 109,18" fill="#e5c158" />
+              <path d="M35,54 Q105,36 175,54 L105,18 Z" fill="#1d2229" />
+              <!-- 二層目 -->
+              <rect x="54" y="54" width="102" height="36" fill="#2c2623" stroke="#6e6259" stroke-width="1" />
+              <rect x="66" y="60" width="22" height="24" fill="#f7e3a1" opacity="0.65" />
+              <rect x="122" y="60" width="22" height="24" fill="#f7e3a1" opacity="0.65" />
+              <!-- 一層目屋根 -->
+              <path d="M16,96 Q105,80 194,96 L168,86 Q105,78 42,86 Z" fill="#1d2229" />
+              <!-- 一層目 -->
+              <rect x="38" y="96" width="134" height="44" fill="#362f2b" />
+              <rect x="52" y="102" width="106" height="32" fill="#e8dcc8" opacity="0.85" />
+            </g>
+            <!-- 錦鏡池と銀沙灘（白砂の波紋） -->
+            <rect y="248" width="600" height="112" fill="#182738" />
+            <!-- 銀沙灘（白砂の段） -->
+            <polygon points="260,360 330,275 600,275 600,360" fill="#cfd8e3" />
+            <line x1="315" y1="295" x2="600" y2="295" stroke="#9aa8b8" stroke-width="2" />
+            <line x1="298" y1="318" x2="600" y2="318" stroke="#9aa8b8" stroke-width="2" />
+            <line x1="280" y1="342" x2="600" y2="342" stroke="#9aa8b8" stroke-width="2" />
+            <!-- 向月台 -->
+            <polygon points="355,288 385,244 415,244 445,288" fill="#e2e8f0" />
+          </svg>
+        `
+      },
+      {
+        id: 'sanjusangendo',
+        orderLabel: '伍ノ札',
+        name: '三十三間堂',
+        subtitle: '千体の観音様が黄金に輝く慈悲の回廊',
+        svg: `
+          <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full animate-ken-burns">
+            <defs>
+              <linearGradient id="goldHallBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2b1b12" />
+                <stop offset="45%" stop-color="#6b441e" />
+                <stop offset="100%" stop-color="#c9933b" />
+              </linearGradient>
+              <radialGradient id="kannonAura" cx="50%" cy="48%" r="52%">
+                <stop offset="0%" stop-color="#fff4c2" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#e5b342" stop-opacity="0.4" />
+                <stop offset="100%" stop-color="#e5b342" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="600" height="360" fill="url(#goldHallBg)" />
+            <circle cx="275" cy="180" r="190" fill="url(#kannonAura)" />
+            <!-- 幾重にも並ぶ黄金の千手観音像シルエット（奥行き表現） -->
+            <g fill="#f5cf6b" opacity="0.55">
+              <circle cx="90" cy="155" r="8" /><rect x="82" y="165" width="16" height="45" rx="6" />
+              <circle cx="135" cy="155" r="8" /><rect x="127" y="165" width="16" height="45" rx="6" />
+              <circle cx="180" cy="155" r="8" /><rect x="172" y="165" width="16" height="45" rx="6" />
+              <circle cx="370" cy="155" r="8" /><rect x="362" y="165" width="16" height="45" rx="6" />
+              <circle cx="415" cy="155" r="8" /><rect x="407" y="165" width="16" height="45" rx="6" />
+              <circle cx="460" cy="155" r="8" /><rect x="452" y="165" width="16" height="45" rx="6" />
+            </g>
+            <g fill="#fbd97d" opacity="0.8">
+              <circle cx="112" cy="172" r="10" /><rect x="102" y="184" width="20" height="55" rx="7" />
+              <circle cx="162" cy="172" r="10" /><rect x="152" y="184" width="20" height="55" rx="7" />
+              <circle cx="388" cy="172" r="10" /><rect x="378" y="184" width="20" height="55" rx="7" />
+              <circle cx="438" cy="172" r="10" /><rect x="428" y="184" width="20" height="55" rx="7" />
+            </g>
+            <!-- 中央の千手観音坐像（光背と蓮華座） -->
+            <g transform="translate(275, 185)">
+              <!-- 光背の輪 -->
+              <circle cx="0" cy="-12" r="68" fill="none" stroke="#fff0b3" stroke-width="2.5" opacity="0.85" />
+              <circle cx="0" cy="-12" r="56" fill="none" stroke="#f5c84c" stroke-width="1.5" stroke-dasharray="4 3" />
+              <!-- 仏身シルエット -->
+              <circle cx="0" cy="-36" r="15" fill="#ffe694" />
+              <path d="M-24,25 Q-22,-15 0,-18 Q22,-15 24,25 Z" fill="#ffd966" />
+              <!-- 蓮華座 -->
+              <ellipse cx="0" cy="34" rx="44" ry="12" fill="#e5a93b" />
+              <ellipse cx="0" cy="42" rx="52" ry="10" fill="#c48622" />
+            </g>
+            <!-- 長大な内陣の床と朱の柱 -->
+            <rect y="275" width="600" height="85" fill="#2b180e" />
+            <rect x="28" y="0" width="18" height="360" fill="#8f271e" />
+            <rect x="520" y="0" width="18" height="360" fill="#8f271e" />
+          </svg>
+        `
+      }
+    ];
+
+    // 運勢ごとの和歌・メッセージ定義
+    const FORTUNE_DETAILS = {
+      '大吉': {
+        colorClass: 'text-[#b93a32]',
+        poem: '雲晴れて光さしこむ春の朝、\n望みし道は大きく開かれん。'
+      },
+      '中吉': {
+        colorClass: 'text-[#c26d1f]',
+        poem: '焦らずに歩み続くるその先に、\nやがて実りの時は訪れん。'
+      },
+      '小吉': {
+        colorClass: 'text-[#2b5b4e]',
+        poem: '小さき芽も春の陽ざしに育まれて、\n確かな希望の枝を伸ばさん。'
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 3. 日付判定ロジック（現在の日時で自動判定）
+     *    - 2027年2月10日まで：大吉のみ
+     *    - 2027年2月11日以降：大吉・中吉・小吉
+     * ============================================================================
+     */
+    function isBeforeOrOnFeb10_2027(targetDate) {
+      // 年・月・日のみで厳密比較（2027年2月10日 23:59:59.999 まで true）
+      const year = targetDate.getFullYear();
+      const month = targetDate.getMonth() + 1; // 1〜12
+      const day = targetDate.getDate();
+
+      if (year < 2027) return true;
+      if (year > 2027) return false;
+      // year === 2027 の場合
+      if (month < 2) return true;
+      if (month > 2) return false;
+      // 2027年2月の場合
+      return day <= 10;
+    }
+
+    function drawOmikujiFortune() {
+      const currentDate = new Date();
+      const isDaikichiOnlyPeriod = isBeforeOrOnFeb10_2027(currentDate);
+
+      if (isDaikichiOnlyPeriod) {
+        // 2027年2月10日までは必ず「大吉」のみ
+        return '大吉';
+      } else {
+        // 2027年2月11日からは「大吉・中吉・小吉」から抽選
+        const pool = ['大吉', '中吉', '小吉'];
+        const randomIndex = Math.floor(Math.random() * pool.length);
+        return pool[randomIndex];
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. 桜の花びらパーティクル演出
+     * ============================================================================
+     */
+    function spawnSakuraPetals(count = 28) {
+      for (let i = 0; i < count; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'sakura-petal';
+
+        const startLeft = Math.random() * 100;
+        const size = 12 + Math.random() * 12;
+        const duration = 3.5 + Math.random() * 3.0;
+        const delay = Math.random() * 1.2;
+        const drift = (Math.random() - 0.5) * 180;
+
+        petal.style.left = `${startLeft}vw`;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size}px`;
+        petal.style.animationDuration = `${duration}s`;
+        petal.style.animationDelay = `${delay}s`;
+        petal.style.setProperty('--drift', `${drift}px`);
+
+        // 桜の花びらSVG
+        petal.innerHTML = `
+          <svg viewBox="0 0 30 30" class="w-full h-full">
+            <path d="M15,2 C6,10 4,20 12,27 L15,23 L18,27 C26,20 24,10 15,2 Z" fill="${Math.random() > 0.4 ? '#f9b8c8' : '#ffd6e0'}" />
+          </svg>
+        `;
+
+        document.body.appendChild(petal);
+
+        setTimeout(() => {
+          petal.remove();
+        }, (duration + delay) * 1000 + 200);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. アプリケーション状態管理とアニメーション制御
+     * ============================================================================
+     */
+    let currentIndex = 0;
+    let cycleTimer = null;
+    let isRunning = false;
+
+    const stateIdle = document.getElementById('stateIdle');
+    const stateRunning = document.getElementById('stateRunning');
+    const stateResult = document.getElementById('stateResult');
+
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const templeArtContainer = document.getElementById('templeArtContainer');
+    const templeNumberBadge = document.getElementById('templeNumberBadge');
+    const templeNameVertical = document.getElementById('templeNameVertical');
+    const templeSubtitle = document.getElementById('templeSubtitle');
+    const templeCounterText = document.getElementById('templeCounterText');
+    const stepDots = document.getElementById('stepDots');
+
+    // 指定インデックスの寺社を表示する
+    function renderTempleSlide(index) {
+      const temple = TEMPLES[index];
+      templeArtContainer.innerHTML = temple.svg;
+      templeNumberBadge.textContent = temple.orderLabel;
+      templeNameVertical.textContent = temple.name;
+      templeSubtitle.textContent = temple.subtitle;
+      templeCounterText.textContent = `${index + 1} / ${TEMPLES.length}`;
+
+      // ステップドット更新
+      stepDots.innerHTML = TEMPLES.map((t, idx) => {
+        const isActive = idx === index;
+        return `<span class="inline-block rounded-full transition-all duration-300 ${
+          isActive
+            ? 'w-5 h-2 bg-[#b93a32]'
+            : 'w-2 h-2 bg-[#c6a25c]/45'
+        }"></span>`;
+      }).join('');
+    }
+
+    // スタート処理
+    function handleStart() {
+      if (isRunning) return;
+      isRunning = true;
+      currentIndex = 0;
+
+      sfx.playWoodClick(680);
+
+      // 画面表示切り替え
+      stateIdle.classList.add('hidden');
+      stateResult.classList.add('hidden');
+      stateRunning.classList.remove('hidden');
+      stateRunning.classList.add('flex');
+
+      startBtn.classList.add('hidden');
+      resetBtn.classList.add('hidden');
+      stopBtn.classList.remove('hidden');
+
+      // 1番目（安芸の宮島）を即座に表示
+      renderTempleSlide(currentIndex);
+
+      // 順番に5つの聖地を巡回（1.35秒ごとに次へ）
+      cycleTimer = setInterval(() => {
+        currentIndex = (currentIndex + 1) % TEMPLES.length;
+        renderTempleSlide(currentIndex);
+        sfx.playWoodClick(540 + currentIndex * 35);
+      }, 1350);
+    }
+
+    // ストップ処理（結果表示）
+    function handleStop() {
+      if (!isRunning) return;
+      isRunning = false;
+
+      if (cycleTimer) {
+        clearInterval(cycleTimer);
+        cycleTimer = null;
+      }
+
+      sfx.playRevealChime();
+
+      // 運勢を決定（日付ルールに基づく）
+      const fortune = drawOmikujiFortune();
+      const detail = FORTUNE_DETAILS[fortune];
+      const stoppedTemple = TEMPLES[currentIndex];
+
+      // 結果画面へ値をセット
+      document.getElementById('resultTempleName').textContent = stoppedTemple.name;
+      const resultTextEl = document.getElementById('fortuneResultText');
+      resultTextEl.textContent = fortune;
+      resultTextEl.className = `text-5xl sm:text-6xl font-black tracking-[0.25em] pl-[0.25em] drop-shadow-sm my-1 ${detail.colorClass}`;
+
+      document.getElementById('fortunePoemText').innerHTML = detail.poem.replace('\n', '<br>');
+
+      // 画面表示切り替え
+      stateRunning.classList.add('hidden');
+      stateRunning.classList.remove('flex');
+      stateResult.classList.remove('hidden');
+      stateResult.classList.add('flex');
+
+      stopBtn.classList.add('hidden');
+      resetBtn.classList.remove('hidden');
+
+      // 桜の花びらを舞わせる祝福演出
+      spawnSakuraPetals(32);
+    }
+
+    // もう一度引く（初期状態へ戻す）
+    function handleReset() {
+      sfx.playWoodClick(600);
+
+      stateResult.classList.add('hidden');
+      stateResult.classList.remove('flex');
+      stateIdle.classList.remove('hidden');
+
+      resetBtn.classList.add('hidden');
+      startBtn.classList.remove('hidden');
+    }
+
+    // イベントリスナー登録
+    startBtn.addEventListener('click', handleStart);
+    stopBtn.addEventListener('click', handleStop);
+    resetBtn.addEventListener('click', handleReset);
+
+    // 音声オン/オフ切り替え
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('soundIcon').textContent = sfx.enabled ? '🔔' : '🔕';
+      document.getElementById('soundLabel').textContent = sfx.enabled ? '音あり' : '消音';
+      if (sfx.enabled) {
+        sfx.playWoodClick(720);
+      }
+    });
+  </script>
+</body>
+</html>
